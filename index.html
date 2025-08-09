@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🔢 Learn Numbers!</title>
+  <style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+  }
+  body {
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  .container {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+    width: 100%;
+    max-width: 700px;
+    padding: 30px;
+    text-align: center;
+    color: #333;
+  }
+  h1 {
+    color: #ff4081;
+    font-size: 36px;
+    margin-bottom: 10px;
+  }
+  .subtitle {
+    color: #666;
+    font-size: 18px;
+    margin-bottom: 30px;
+  }
+  #stage {
+    font-size: 18px;
+    color: #4caf50;
+    margin-bottom: 20px;
+    font-weight: bold;
+  }
+  #number-box {
+    width: 150px;
+    height: 150px;
+    margin: 30px auto;
+    background: #ffecb3;
+    border: 4px solid #ffc107;
+    border-radius: 20px;
+    font-size: 60px;
+    font-weight: bold;
+    color: #d84315;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+  }
+  #options-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .option-btn {
+    padding: 14px;
+    font-size: 18px;
+    border: 2px solid #ddd;
+    border-radius: 12px;
+    cursor: pointer;
+    background: #f8f9fa;
+    color: #333;
+    transition: all 0.2s;
+  }
+  .option-btn:hover {
+    background: #e8f4fd;
+    border-color: #9ec5ff;
+  }
+  .correct {
+    background: #d4edda;
+    border-color: #c3e6cb;
+    color: #155724;
+  }
+  .incorrect {
+    background: #f8d7da;
+    border-color: #f5c6cb;
+    color: #721c24;
+  }
+  #result {
+    font-size: 20px;
+    margin: 20px 0;
+    min-height: 50px;
+    font-weight: bold;
+  }
+  button.main-btn {
+    padding: 12px 24px;
+    font-size: 18px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    margin: 10px;
+  }
+  button.start-btn {
+    background: #ff4081;
+    color: white;
+  }
+  button.next-btn {
+    background: #4caf50;
+    color: white;
+  }
+  button.continue-btn {
+    background: #007bff;
+    color: white;
+  }
+  button.restart-btn {
+    background: #673ab7;
+    color: white;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔢 Learn Numbers!</h1>
+    <p class="subtitle">Let’s learn numbers from 1 to 10!</p>
+
+    <div id="stage">Stage 1: Cardinal Numbers (one, two, three...)</div>
+
+    <div id="number-box">1</div>
+
+    <div id="options-container"></div>
+
+    <div id="result"></div>
+
+    <button id="start-btn" class="main-btn start-btn">Start Learning</button>
+  </div>
+
+  <script>
+    // === ЭТАП 1: количественные числительные (1–10) ===
+    const cardinalNumbers = [
+      { number: 1, word: "one" },
+      { number: 2, word: "two" },
+      { number: 3, word: "three" },
+      { number: 4, word: "four" },
+      { number: 5, word: "five" },
+      { number: 6, word: "six" },
+      { number: 7, word: "seven" },
+      { number: 8, word: "eight" },
+      { number: 9, word: "nine" },
+      { number: 10, word: "ten" }
+    ];
+
+    // === ЭТАП 2: порядковые числительные (1st–10th) ===
+    const ordinalNumbers = [
+      { number: 1, word: "first" },
+      { number: 2, word: "second" },
+      { number: 3, word: "third" },
+      { number: 4, word: "fourth" },
+      { number: 5, word: "fifth" },
+      { number: 6, word: "sixth" },
+      { number: 7, word: "seventh" },
+      { number: 8, word: "eighth" },
+      { number: 9, word: "ninth" },
+      { number: 10, word: "tenth" }
+    ];
+
+    let currentStage = 1; // 1 = cardinal, 2 = ordinal
+    let currentIndex = 0;
+    const maxIndex = 9; // 0–9 = 10 элементов
+
+    const numberBox = document.getElementById("number-box");
+    const optionsEl = document.getElementById("options-container");
+    const resultEl = document.getElementById("result");
+    const stageEl = document.getElementById("stage");
+    const startBtn = document.getElementById("start-btn");
+
+    // === Показать вопрос ===
+    function showQuestion() {
+      const list = currentStage === 1 ? cardinalNumbers : ordinalNumbers;
+      const item = list[currentIndex];
+
+      numberBox.textContent = item.number;
+
+      // Варианты: правильный + 3 случайных
+      const wrongOptions = list
+        .filter(i => i.word !== item.word)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3);
+
+      let options = [item.word, ...wrongOptions.map(i => i.word)];
+      options = options.sort(() => Math.random() - 0.5);
+
+      // Отрисовка кнопок
+      optionsEl.innerHTML = "";
+      options.forEach(option => {
+        const btn = document.createElement("button");
+        btn.textContent = option;
+        btn.classList.add("option-btn");
+        btn.addEventListener("click", () => checkAnswer(option));
+        optionsEl.appendChild(btn);
+      });
+
+      resultEl.innerHTML = "";
+    }
+
+    // === Проверка ответа ===
+    function checkAnswer(selected) {
+      const list = currentStage === 1 ? cardinalNumbers : ordinalNumbers;
+      const correct = list[currentIndex].word;
+
+      const allButtons = document.querySelectorAll(".option-btn");
+      allButtons.forEach(btn => {
+        btn.disabled = true;
+        if (btn.textContent === correct) {
+          btn.classList.add("correct");
+        } else if (btn.textContent === selected) {
+          btn.classList.add("incorrect");
+        }
+      });
+
+      if (selected === correct) {
+        resultEl.innerHTML = "<span style='color: green;'>✅ Correct! Great job!</span>";
+      } else {
+        resultEl.innerHTML = `<span style='color: red;'>❌ No, it's <strong>${correct}</strong>.</span>`;
+      }
+
+      // Кнопка "Next"
+      const nextBtn = document.createElement("button");
+      nextBtn.textContent = "Next ➡️";
+      nextBtn.classList.add("main-btn", "next-btn");
+      nextBtn.addEventListener("click", nextStep);
+      optionsEl.appendChild(nextBtn);
+    }
+
+    // === Следующий шаг ===
+    function nextStep() {
+      currentIndex++;
+
+      if (currentStage === 1 && currentIndex > maxIndex) {
+        // Переход ко второму этапу
+        currentStage = 2;
+        currentIndex = 0;
+        stageEl.textContent = "Stage 2: Ordinal Numbers (first, second, third...)";
+        resultEl.innerHTML = "<p style='color: #007bff; font-size: 20px;'>🎉 Now let's learn ORDER numbers!</p>";
+        const continueBtn = document.createElement("button");
+        continueBtn.textContent = "Continue to Stage 2";
+        continueBtn.classList.add("main-btn", "continue-btn");
+        continueBtn.addEventListener("click", () => {
+          resultEl.innerHTML = "";
+          showQuestion();
+        });
+        optionsEl.innerHTML = "";
+        optionsEl.appendChild(continueBtn);
+        return;
+      }
+
+      if (currentStage === 2 && currentIndex > maxIndex) {
+        // Финал
+        showFinal();
+        return;
+      }
+
+      showQuestion();
+    }
+
+    // === Финальное сообщение ===
+    function showFinal() {
+      numberBox.textContent = "🎉";
+      numberBox.style.background = "#c8e6c9";
+      stageEl.textContent = "You Did It!";
+      optionsEl.innerHTML = "";
+      resultEl.innerHTML = `
+        <p style="font-size: 22px; color: #4caf50;">
+          <strong>Well done!</strong>
+        </p>
+        <p>You've learned:</p>
+        <p><strong>Cardinal:</strong> one, two, three, four, five, six, seven, eight, nine, ten</p>
+        <p><strong>Ordinal:</strong> first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth</p>
+        <p style="margin-top: 20px;">You're amazing! 🌟</p>
+      `;
+
+      const restartBtn = document.createElement("button");
+      restartBtn.textContent = "Learn Again 🔄";
+      restartBtn.classList.add("main-btn", "restart-btn");
+      restartBtn.addEventListener("click", restartGame);
+      optionsEl.appendChild(restartBtn);
+    }
+
+    // === Перезапуск игры ===
+    function restartGame() {
+      currentStage = 1;
+      currentIndex = 0;
+      stageEl.textContent = "Stage 1: Cardinal Numbers (one, two, three...)";
+      numberBox.textContent = "1";
+      numberBox.style.background = "#ffecb3";
+      resultEl.innerHTML = "";
+      optionsEl.innerHTML = "";
+      showQuestion();
+    }
+
+    // === Старт ===
+    startBtn.addEventListener("click", () => {
+      startBtn.style.display = "none";
+      showQuestion();
+    });
+  </script>
+</body>
+</html>
